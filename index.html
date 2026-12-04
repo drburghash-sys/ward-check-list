@@ -68,7 +68,11 @@ function summaryText(p){const acts=itemsAction(p);return acts.length?acts.map((o
 function updateSummary(p){const n=itemsAction(p).length;for(const id of ['actionCount','stickyNum']){let e=document.getElementById(id);if(e)e.textContent=id==='actionCount'?`${n} actions`:n}const box=document.getElementById('summaryBox');if(box)box.textContent=summaryText(p);const btn=document.getElementById('sendWhats');if(btn)btn.textContent=`WhatsApp This Patient · ${n}`;}
 function waActionText(p){
 const acts=itemsAction(p);
-return acts.length?acts.map(a=>a.v.replace(/\r\n?/g,'\n').split('\n').filter(line=>line.trim()).map((line,i)=>'🔹 *'+(i===0?a.label+': ':'')+line.trim()+'*').join('\n\n')).join('\n\n'):'No actions recorded';
+return acts.length?acts.map(a=>{
+const lines=a.v.replace(/\r\n?/g,'\n').split('\n').map(line=>line.trim()).filter(Boolean);
+if(lines.length===1)return '🔹 *'+a.label+': '+lines[0]+'*';
+return '🔹 *'+a.label+':*\n'+lines.map(line=>'    • *'+line+'*').join('\n');
+}).join('\n\n'):'No actions recorded';
 }
 function waPatientBlock(p){
 const lines=['*'+(p.name||'Not provided')+'* · MRN: '+(p.mrn||'—'),
